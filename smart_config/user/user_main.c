@@ -734,10 +734,6 @@ void ICACHE_FLASH_ATTR
 led_task(void *pvParameters)
 {
 #if defined(IO_LED_TO_PINID)
-	uint32 gpio_mask = 0x0;
-
-	uint32 count_led = 6;
-
 	// 常亮
 	GPIO_OUTPUT_SET(IO_LED_TO_PINID, 0);
 
@@ -747,47 +743,46 @@ led_task(void *pvParameters)
 		{
 			if(0 == *global_flag)
 			{
-				count_led++;
-
-				if(0 == count_led % 8)
+				// 当前是否处于亮状态
+				if(0 == GPIO_INPUT_GET(IO_LED_TO_PINID))
 				{
-					// 当前是否处于亮状态
-					if(0 == GPIO_INPUT_GET(IO_LED_TO_PINID))
-					{
-						// 是，灭灯
-						GPIO_OUTPUT_SET(IO_LED_TO_PINID, 1);
+					// 灭500ms
+					GPIO_OUTPUT_SET(IO_LED_TO_PINID, 1);
 
-						count_led = 0;
-					}
-					else
-					{
-						// 否，点亮
-						GPIO_OUTPUT_SET(IO_LED_TO_PINID, 0);
-
-						count_led = 6;
-					}
+					vTaskDelay(500 / portTICK_RATE_MS);
 				}
+				else
+				{
+					// 亮100ms
+					GPIO_OUTPUT_SET(IO_LED_TO_PINID, 0);
 
-				vTaskDelay(100 / portTICK_RATE_MS);
+					vTaskDelay(100 / portTICK_RATE_MS);
+				}
 			}
 			else
 			{
-				// 常亮
+				// 常亮1秒
 				GPIO_OUTPUT_SET(IO_LED_TO_PINID, 0);
+
+				vTaskDelay(1000 / portTICK_RATE_MS);
 			}
 		}
 		else
 		{
 			if(0 == GPIO_INPUT_GET(IO_LED_TO_PINID))
 			{
+				// 灭100ms
 				GPIO_OUTPUT_SET(IO_LED_TO_PINID, 1);
+
+				vTaskDelay(100 / portTICK_RATE_MS);
 			}
 			else
 			{
+				// 亮300ms
 				GPIO_OUTPUT_SET(IO_LED_TO_PINID, 0);
-			}
 
-			vTaskDelay(50 / portTICK_RATE_MS);
+				vTaskDelay(300 / portTICK_RATE_MS);
+			}
 		}
 	}
 #endif
