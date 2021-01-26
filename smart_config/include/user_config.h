@@ -27,8 +27,13 @@
 
 #include "gpio.h"
 
-#define SERVICE_ADDRESS			"example.com"
-#define SERVICE_PORT			8888
+#define SERVICE_ADDRESS			"wol.elitah.tk"
+#define SERVICE_PORT			4000
+
+#define IO_RESET_TO_PINID		GPIO_ID_PIN(0)
+#define IO_WARN_TO_PINID		GPIO_ID_PIN(5)
+#define IO_LED_TO_PINID			GPIO_ID_PIN(13)
+#define IO_POWER5_TO_PINID		GPIO_ID_PIN(14)
 
 #define IO_MODE_INPUT			0
 #define IO_MODE_OUTPUT			1
@@ -135,6 +140,17 @@ inline void io_init_at(int id, int mode, int up, int def)
 
 inline void io_init_all()
 {
+	// GPIO 0，输入模式，开启上拉
+	io_init_at(0, IO_MODE_INPUT, 1, 0);
+
+	// GPIO 5，输入模式，开启上拉
+	io_init_at(5, IO_MODE_INPUT, 1, 0);
+
+	// GPIO 13，输出模式，默认高电平
+	io_init_at(13, IO_MODE_OUTPUT, 0, 1);
+
+	// GPIO 14，输出模式，默认低电平
+	io_init_at(14, IO_MODE_OUTPUT, 0, 0);
 };
 
 #define IO_INIT_FUNC()			io_init_all()
