@@ -347,6 +347,9 @@ wol_client_task(void *pvParameters)
 
 #if defined(IO_WARN_TO_PINID)
 	unsigned int io_warn_count = 0;
+#if defined(IO_POWER5_TO_PINID)
+	unsigned int io_power5_count = 0;
+#endif
 #endif
 
 	char buffer[256] = {0};
@@ -410,6 +413,10 @@ wol_client_task(void *pvParameters)
 #if defined(IO_WARN_TO_PINID)
 							// 设置报警引脚为输入
 							GPIO_DIS_OUTPUT(IO_WARN_TO_PINID);
+#if defined(IO_POWER5_TO_PINID)
+							// 设置电源5V引脚输出低电平
+							GPIO_OUTPUT_SET(IO_POWER5_TO_PINID, 0);
+#endif
 #endif
 							os_printf("connect to %s:%u ok...\n", inet_ntoa(sock_addr.sin_addr), ntohs(sock_addr.sin_port));
 
@@ -587,11 +594,22 @@ wol_client_task(void *pvParameters)
 									if(0 == (GPIO_INPUT_GET(IO_WARN_TO_PINID)))
 									{
 										io_warn_count++;
-
+#if defined(IO_POWER5_TO_PINID)
+										io_power5_count = 0;
+#endif
 										os_printf("io_warn: warn %u\n", io_warn_count);
 
 										if(3 <= io_warn_count)
 										{
+#if defined(IO_POWER5_TO_PINID)
+											if(0 == GPIO_INPUT_GET(IO_POWER5_TO_PINID))
+											{
+												// 设置电源5V引脚输出高电平
+												GPIO_OUTPUT_SET(IO_POWER5_TO_PINID, 1);
+
+												os_printf("io_power5: active at %u\n", system_get_time() / 1000);
+											}
+#endif
 											ret = snprintf(buffer, sizeof(buffer), "{\"cmd\":\"warn\"}");
 
 											if(0 < ret)
@@ -612,6 +630,16 @@ wol_client_task(void *pvParameters)
 										}
 									} else {
 										io_warn_count = 0;
+#if defined(IO_POWER5_TO_PINID)
+										if (30 > io_power5_count)
+										{
+											io_power5_count++;
+										} else if(0 != GPIO_INPUT_GET(IO_POWER5_TO_PINID)) {
+											GPIO_OUTPUT_SET(IO_POWER5_TO_PINID, 0);
+
+											os_printf("io_power5: deactive at %u\n", system_get_time() / 1000);
+										}
+#endif
 									}
 #endif
 								}
