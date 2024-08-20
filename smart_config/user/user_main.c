@@ -22,6 +22,9 @@
  *
  */
 
+#define DNS_MAX_TTL         300
+#define DNS_TABLE_SIZE      0
+
 #include "esp_common.h"
 
 #include "user_config.h"
